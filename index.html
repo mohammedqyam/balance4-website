@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excel File Download Card</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+        }
+
+        .file-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 40px;
+            color: white;
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .card p {
+            color: #666;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            min-width: 200px;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .download-btn:active {
+            transform: translateY(0);
+        }
+
+        .download-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            display: none;
+            margin-top: 15px;
+            color: #666;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .success-message {
+            display: none;
+            color: #4CAF50;
+            margin-top: 15px;
+            font-weight: 600;
+        }
+
+        .error-message {
+            display: none;
+            color: #f44336;
+            margin-top: 15px;
+            font-weight: 600;
+        }
+        
+        .cell-data {
+            background: #f0f8ff;
+            border: 2px solid #4a90e2;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .cell-data h3 {
+            margin: 0 0 15px 0;
+            color: #2c5aa0;
+            font-size: 18px;
+        }
+        
+        .cell-value {
+            background: white;
+            border: 2px solid #4a90e2;
+            border-radius: 8px;
+            padding: 15px;
+            font-size: 24px;
+            font-weight: bold;
+            color: #2c5aa0;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            word-break: break-all;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="file-icon">
+            📊
+        </div>
+        <h2>Excel File Download</h2>
+        <p>Click the button below to download the latest version of your Excel file from OneDrive. The system uses aggressive cache-busting to ensure you always get the most current data.</p>
+        
+                <button class="download-btn" onclick="downloadFinalTest()">
+                    Get Data
+                </button>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <div>Downloading file...</div>
+        </div>
+        
+                <div class="success-message" id="successMessage">
+                    ✅ File downloaded successfully!
+                </div>
+                
+                <div class="cell-data" id="cellData" style="display: none;">
+                    <h3>📊 Last C Column Data</h3>
+                    <div class="cell-value" id="cellValue">Loading...</div>
+                </div>
+        
+        <div class="error-message" id="errorMessage">
+            ❌ Failed to download file. Please try again.
+        </div>
+    </div>
+
+    <script>
+        // Download Final Test (Real Data)
+        async function downloadFinalTest() {
+            const button = document.querySelector('.download-btn');
+            const loading = document.getElementById('loading');
+            const successMessage = document.getElementById('successMessage');
+            const errorMessage = document.getElementById('errorMessage');
+            const cellData = document.getElementById('cellData');
+            const cellValue = document.getElementById('cellValue');
+            
+            // Reset messages
+            successMessage.style.display = 'none';
+            errorMessage.style.display = 'none';
+            cellData.style.display = 'none';
+            
+            // Show loading state
+            button.disabled = true;
+            loading.style.display = 'block';
+            
+            try {
+                // Call the PHP script to download the file
+                const response = await fetch('download_final_test.php');
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        // Show success message
+                        loading.style.display = 'none';
+                        successMessage.style.display = 'block';
+                        successMessage.innerHTML = '✅ ' + result.message;
+                        
+                        // Show last C column data
+                        if (result.last_c_value) {
+                            cellData.style.display = 'block';
+                            cellValue.textContent = result.last_c_value;
+                        }
+                        
+                        // File is already saved in the website folder
+                        // No automatic download to user's computer
+                        
+                        // Reset button after 5 seconds
+                        setTimeout(() => {
+                            button.disabled = false;
+                        }, 5000);
+                    } else {
+                        // Show error message
+                        loading.style.display = 'none';
+                        errorMessage.style.display = 'block';
+                        errorMessage.innerHTML = '❌ ' + result.message;
+                        
+                        // Show last C column data even if download failed
+                        if (result.last_c_value) {
+                            cellData.style.display = 'block';
+                            cellValue.textContent = result.last_c_value;
+                        }
+                        
+                        // Reset button after 3 seconds
+                        setTimeout(() => {
+                            button.disabled = false;
+                        }, 3000);
+                    }
+                } else {
+                    throw new Error('Server error: ' + response.status);
+                }
+            } catch (error) {
+                // Show error message
+                loading.style.display = 'none';
+                errorMessage.style.display = 'block';
+                errorMessage.innerHTML = '❌ Download error: ' + error.message;
+                
+                // Reset button after 3 seconds
+                setTimeout(() => {
+                    button.disabled = false;
+                }, 3000);
+            }
+        }
+
+    </script>
+</body>
+</html>
